@@ -27,7 +27,8 @@ struct ContentView: View {
                 OfflineView { store.retry() }
             } else if store.hasLoadedOnce {
                 ReloadButton { store.reload() }
-                    .padding(12)
+                    .padding(.leading, ReloadButtonLayout.left)
+                    .padding(.bottom, ReloadButtonLayout.bottom)
             }
         }
     }
@@ -119,18 +120,60 @@ struct OfflineView: View {
 
 // MARK: - Boton de recarga (abajo a la izquierda, como en Android)
 
+/// Medidas del boton de recarga: LAS MISMAS que en la app de Android
+/// (en puntos de iOS = dp de Android = px de la web).
+enum ReloadButtonLayout {
+    static let size: CGFloat = 40     // diametro del circulo
+    static let icon: CGFloat = 24     // tamano de la flecha
+    static let left: CGFloat = 12     // distancia desde la izquierda
+    static let bottom: CGFloat = 32   // distancia desde abajo (justo encima del pie "Source" de la web)
+    /// Altura de la parte de arriba del boton, contando desde abajo. Se la decimos a la web
+    /// para que coloque Explore / Playback / Hazards justo encima, sin taparse.
+    static var topFromBottom: Int { Int(bottom + size) }
+}
+
 struct ReloadButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "arrow.clockwise")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Color.white)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Color(white: 0.08).opacity(0.9)))
+            ReloadIcon()
+                .fill(Color.white)
+                .frame(width: ReloadButtonLayout.icon, height: ReloadButtonLayout.icon)
+                .frame(width: ReloadButtonLayout.size, height: ReloadButtonLayout.size)
+                // Mismo gris que Android (#E6141414)
+                .background(Circle().fill(Color(red: 20/255, green: 20/255, blue: 20/255).opacity(230/255)))
+                .contentShape(Circle())
         }
         .accessibilityLabel(Texts.reload)
+    }
+}
+
+/// La flecha de recarga de Android (icono "refresh" de Material, el mismo dibujo
+/// que ic_reload.xml), dibujada aqui para que se vea identica en las dos apps.
+struct ReloadIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 24
+        let ox = rect.midX - 12 * s
+        let oy = rect.midY - 12 * s
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
+
+        var path = Path()
+        path.move(to: p(17.65, 6.35))
+        path.addCurve(to: p(12, 4), control1: p(16.2, 4.9), control2: p(14.21, 4))
+        path.addCurve(to: p(4.01, 12), control1: p(7.58, 4), control2: p(4.01, 7.58))
+        path.addCurve(to: p(12, 20), control1: p(4.01, 16.42), control2: p(7.58, 20))
+        path.addCurve(to: p(19.73, 14), control1: p(15.73, 20), control2: p(18.84, 17.45))
+        path.addLine(to: p(17.65, 14))
+        path.addCurve(to: p(12, 18), control1: p(16.83, 16.33), control2: p(14.61, 18))
+        path.addCurve(to: p(6, 12), control1: p(8.69, 18), control2: p(6, 15.31))
+        path.addCurve(to: p(12, 6), control1: p(6, 8.69), control2: p(8.69, 6))
+        path.addCurve(to: p(16.22, 7.78), control1: p(13.66, 6), control2: p(15.14, 6.69))
+        path.addLine(to: p(13, 11))
+        path.addLine(to: p(20, 11))
+        path.addLine(to: p(20, 4))
+        path.closeSubpath()
+        return path
     }
 }
 
