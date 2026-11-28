@@ -123,12 +123,14 @@ struct OfflineView: View {
 /// Medidas del boton de recarga: LAS MISMAS que en la app de Android
 /// (en puntos de iOS = dp de Android = px de la web).
 enum ReloadButtonLayout {
-    static let size: CGFloat = 40     // diametro del circulo
+    static let touch: CGFloat = 48    // zona que responde al dedo (igual que Android)
+    static let size: CGFloat = 40     // boton que se ve, centrado dentro de esa zona
+    static let corner: CGFloat = 16   // esquinas redondeadas (las mismas que el boton de Android)
     static let icon: CGFloat = 24     // tamano de la flecha
-    static let left: CGFloat = 12     // distancia desde la izquierda
-    static let bottom: CGFloat = 32   // distancia desde abajo (justo encima del pie "Source" de la web)
-    /// Altura de la parte de arriba del boton, contando desde abajo. Se la decimos a la web
-    /// para que coloque Explore / Playback / Hazards justo encima, sin taparse.
+    static let left: CGFloat = 12     // margen izquierdo de la zona tactil (el boton se ve a 16)
+    static let bottom: CGFloat = 32   // margen de abajo de la zona tactil (el boton se ve a 36)
+    /// Lo que le decimos a la web (72): el mismo numero que le da la app de Android,
+    /// para que Explore / Playback / Hazards queden a la misma distancia en las dos apps.
     static var topFromBottom: Int { Int(bottom + size) }
 }
 
@@ -141,9 +143,13 @@ struct ReloadButton: View {
                 .fill(Color.white)
                 .frame(width: ReloadButtonLayout.icon, height: ReloadButtonLayout.icon)
                 .frame(width: ReloadButtonLayout.size, height: ReloadButtonLayout.size)
-                // Mismo gris que Android (#E6141414)
-                .background(Circle().fill(Color(red: 20/255, green: 20/255, blue: 20/255).opacity(230/255)))
-                .contentShape(Circle())
+                // Misma forma y mismo gris que Android (#E6141414)
+                .background(
+                    RoundedRectangle(cornerRadius: ReloadButtonLayout.corner, style: .circular)
+                        .fill(Color(red: 20/255, green: 20/255, blue: 20/255).opacity(230/255))
+                )
+                .frame(width: ReloadButtonLayout.touch, height: ReloadButtonLayout.touch)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(Texts.reload)
     }
