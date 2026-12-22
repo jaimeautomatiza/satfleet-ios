@@ -62,6 +62,11 @@ final class WebViewStore: NSObject, ObservableObject {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true               // la camara del AR se ve dentro de la pagina
         config.mediaTypesRequiringUserActionForPlayback = []   // videos de fondo sin tener que tocarlos
+        // iPad: deja que los videos (directos de YouTube y X) se pongan a pantalla completa.
+        // Sin esto, el boton de pantalla completa no hacia nada. En iPhone la web lo resuelve sola.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            config.preferences.isElementFullscreenEnabled = true
+        }
         config.websiteDataStore = .default()                   // guarda sesion y ajustes entre aperturas
         // Marca para que la web sepa que esta dentro de la app de iOS
         config.applicationNameForUserAgent = "Mobile/15E148 SatFleetLiveiOS/1.0"

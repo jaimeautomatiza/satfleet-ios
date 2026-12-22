@@ -19,6 +19,8 @@ struct SatFleetLiveApp: App {
                 .onOpenURL { url in
                     if url.scheme == "satfleetlive" {
                         LiveActivityManager.shared.handleDeepLink(url)   // toque en la Live Activity
+                    } else if url.scheme?.lowercased() == "https" {
+                        PushManager.shared.openSharedLink(url)           // enlace compartido de un lanzamiento
                     } else {
                         _ = GIDSignIn.sharedInstance.handle(url)
                     }

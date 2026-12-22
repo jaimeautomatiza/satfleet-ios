@@ -176,6 +176,14 @@ final class PushManager: NSObject, WKScriptMessageHandler {
         }
     }
 
+    // MARK: Abrir un enlace compartido (https://satfleetlive.com/launch/...)
+
+    /// Lo llama SatFleetLiveApp cuando se toca un enlace nuestro en WhatsApp, Mensajes, Safari...
+    func openSharedLink(_ url: URL) {
+        guard url.host?.lowercased() == "satfleetlive.com" else { return }
+        openFromNotification(url.absoluteString)
+    }
+
     // MARK: Abrir la pagina de una notificacion
 
     func openFromNotification(_ urlString: String?) {
